@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación de Huella - FingerID</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
+            color: #333;
+            min-width: 120px;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .verification-area {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .fingerprint-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .fingerprint-icon.scanning {
+            animation: pulse 1.5s infinite;
+            color: #667eea;
+        }
+
+        .fingerprint-icon.success {
+            animation: successPulse 0.5s;
+            color: #4caf50;
+        }
+
+        .fingerprint-icon.error {
+            animation: shake 0.5s;
+            color: #f44336;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.1s linear;
+            border-radius: 10px;
+        }
+
+        .scanning-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #1976d2;
+        }
+
+        .scanning-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #1976d2;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .verify-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .verify-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            display: none;
+        }
+
+        .status-message.info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #1976d2;
+        }
+
+        .status-message.success {
+            background: #e8f5e9;
+            color: #388e3c;
+            border-left: 4px solid #4caf50;
+        }
+
+        .status-message.error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        .user-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .user-card h2 {
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .user-info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .user-info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .user-info-icon {
+            font-size: 24px;
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .match-score {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        .match-score strong {
+            font-size: 24px;
+            color: #ffd700;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .sensor-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+
+        .status-dot.online {
+            background: #4caf50;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .verify-history {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .verify-history h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .history-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .history-item.success-item {
+            border-left: 4px solid #4caf50;
+        }
+
+        .history-item.failed-item {
+            border-left: 4px solid #f44336;
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 FingerID</h1>
+        <p class="subtitle">Verificación de Identidad</p>
+
+        <div class="nav-links">
+            <a href="/" class="nav-btn">➕ Registrar</a>
+            <a href="/users" class="nav-btn">👥 Usuarios</a>
+            <a href="/verify" class="nav-btn" style="background: #667eea; color: white;">🔍 Verificar</a>
+        </div>
+
+        <div class="sensor-status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Verificando sensor...</span>
+        </div>
+
+        <div class="verification-area">
+            <div class="fingerprint-icon scanning" id="fingerprintIcon">👆</div>
+            
+            <div class="scanning-status" id="scanningStatus">
+                <div class="scanning-dot"></div>
+                <span>Esperando huella digital...</span>
+            </div>
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div class="status-message" id="statusMessage"></div>
+
+            <div class="user-card" id="userCard">
+                <h2>✅ Identidad Verificada</h2>
+                <div class="user-info">
+                    <div class="user-info-item">
+                        <span class="user-info-icon">👤</span>
+                        <div>
+                            <strong>Nombre:</strong><br>
+                            <span id="userName"></span>
+                        </div>
+                    </div>
+                    <div class="user-info-item">
+                        <span class="user-info-icon">📧</span>
+                        <div>
+                            <strong>Email:</strong><br>
+                            <span id="userEmail"></span>
+                        </div>
+                    </div>
+                    <div class="user-info-item">
+                        <span class="user-info-icon">🔢</span>
+                        <div>
+                            <strong>ID de Usuario:</strong><br>
+                            <span id="userId"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="match-score">
+                    Precisión del Match: <strong id="matchScore">--</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="verify-history" id="verifyHistory" style="display: none;">
+            <h3>📋 Historial de Verificaciones</h3>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        let sensorConnected = false;
+        let verificationHistory = [];
+        let isScanning = false;
+        let scanInterval = null;
+        let progressInterval = null;
+        let showingResult = false;
+
+        // Verificar estado del sensor al cargar
+        async function checkSensorStatus() {
+            try {
+                const response = await fetch('http://localhost:3000/api/sensor/status');
+                const data = await response.json();
+                sensorConnected = data.connected;
+                
+                const statusDot = document.getElementById('statusDot');
+                const statusText = document.getElementById('statusText');
+                
+                if (sensorConnected) {
+                    statusDot.classList.add('online');
+                    statusText.textContent = 'Sensor conectado - Escaneo automático activo';
+                    
+                    // Iniciar escaneo automático si no está ya escaneando
+                    if (!isScanning) {
+                        startContinuousScanning();
+                    }
+                } else {
+                    statusDot.classList.remove('online');
+                    statusText.textContent = 'Sensor no disponible';
+                    stopContinuousScanning();
+                }
+            } catch (error) {
+                console.error('Error al verificar estado del sensor:', error);
+                document.getElementById('statusText').textContent = 'Error de conexión con el servidor';
+                stopContinuousScanning();
+            }
+        }
+
+        function startContinuousScanning() {
+            if (isScanning) return;
+            
+            isScanning = true;
+            console.log('✅ Escaneo continuo iniciado');
+            
+            // Escanear cada 500ms
+            scanInterval = setInterval(async () => {
+                if (!showingResult) {
+                    await scanForFingerprint();
+                }
+            }, 500);
+        }
+
+        function stopContinuousScanning() {
+            if (scanInterval) {
+                clearInterval(scanInterval);
+                scanInterval = null;
+            }
+            isScanning = false;
+            console.log('⏹️ Escaneo continuo detenido');
+        }
+
+        async function scanForFingerprint() {
+            try {
+                const response = await fetch('http://localhost:3000/api/verify/scan');
+                const data = await response.json();
+
+                if (data.success && data.fingerDetected) {
+                    // Se detectó un dedo
+                    if (data.found) {
+                        // Usuario encontrado
+                        showUserFound(data.user, data.score);
+                    } else {
+                        // Usuario no encontrado
+                        showUserNotFound();
+                    }
+                }
+            } catch (error) {
+                console.error('Error en escaneo:', error);
+            }
+        }
+
+        function showUserFound(user, score) {
+            if (showingResult) return;
+            showingResult = true;
+
+            const icon = document.getElementById('fingerprintIcon');
+            const scanningStatus = document.getElementById('scanningStatus');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const userCard = document.getElementById('userCard');
+
+            // Cambiar estados visuales
+            icon.className = 'fingerprint-icon success';
+            scanningStatus.style.display = 'none';
+            progressContainer.style.display = 'block';
+            
+            // Mostrar información del usuario
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userEmail').textContent = user.email;
+            document.getElementById('userId').textContent = user.id;
+            document.getElementById('matchScore').textContent = score || '--';
+            userCard.style.display = 'block';
+
+            showMessage('✅ ¡Bienvenido, ' + user.name + '!', 'success');
+
+            // Agregar al historial
+            addToHistory({
+                success: true,
+                name: user.name,
+                time: new Date()
+            });
+
+            // Reproducir sonido de éxito
+            playSuccessSound();
+
+            // Progress bar de 5 segundos
+            startProgressBar(5000, () => {
+                resetVerificationState();
+            });
+        }
+
+        function showUserNotFound() {
+            if (showingResult) return;
+            showingResult = true;
+
+            const icon = document.getElementById('fingerprintIcon');
+            const scanningStatus = document.getElementById('scanningStatus');
+            const progressContainer = document.getElementById('progressContainer');
+            const userCard = document.getElementById('userCard');
+
+            // Cambiar estados visuales
+            icon.className = 'fingerprint-icon error';
+            scanningStatus.style.display = 'none';
+            progressContainer.style.display = 'block';
+            userCard.style.display = 'none';
+
+            showMessage('❌ Huella no reconocida. Usuario no registrado.', 'error');
+
+            // Agregar al historial
+            addToHistory({
+                success: false,
+                time: new Date()
+            });
+
+            // Reproducir sonido de error
+            playErrorSound();
+
+            // Progress bar de 5 segundos
+            startProgressBar(5000, () => {
+                resetVerificationState();
+            });
+        }
+
+        function startProgressBar(duration, callback) {
+            const progressBar = document.getElementById('progressBar');
+            let progress = 0;
+            const steps = 50; // 50 pasos para suavidad
+            const stepDuration = duration / steps;
+
+            // Limpiar intervalo previo si existe
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+
+            progressInterval = setInterval(() => {
+                progress += (100 / steps);
+                if (progress >= 100) {
+                    progress = 100;
+                    progressBar.style.width = '100%';
+                    clearInterval(progressInterval);
+                    progressInterval = null;
+                    if (callback) callback();
+                } else {
+                    progressBar.style.width = progress + '%';
+                }
+            }, stepDuration);
+        }
+
+        function resetVerificationState() {
+            const icon = document.getElementById('fingerprintIcon');
+            const scanningStatus = document.getElementById('scanningStatus');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const userCard = document.getElementById('userCard');
+            const message = document.getElementById('statusMessage');
+
+            // Resetear estados
+            icon.className = 'fingerprint-icon scanning';
+            scanningStatus.style.display = 'flex';
+            progressContainer.style.display = 'none';
+            progressBar.style.width = '0%';
+            userCard.style.display = 'none';
+            message.style.display = 'none';
+
+            showingResult = false;
+        }
+
+        function showMessage(text, type) {
+            const message = document.getElementById('statusMessage');
+            message.textContent = text;
+            message.className = 'status-message ' + type;
+            message.style.display = 'block';
+        }
+
+        function addToHistory(verification) {
+            verificationHistory.unshift(verification);
+            
+            // Mantener solo las últimas 5 verificaciones
+            if (verificationHistory.length > 5) {
+                verificationHistory.pop();
+            }
+
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historySection = document.getElementById('verifyHistory');
+            const historyList = document.getElementById('historyList');
+
+            if (verificationHistory.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+
+            historySection.style.display = 'block';
+            historyList.innerHTML = '';
+
+            verificationHistory.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item ' + (item.success ? 'success-item' : 'failed-item');
+                
+                const timeStr = item.time.toLocaleTimeString('es-ES');
+                
+                historyItem.innerHTML = `
+                    <div>
+                        <strong>${item.success ? '✅ ' + item.name : '❌ No reconocido'}</strong>
+                        <div class="history-time">${timeStr}</div>
+                    </div>
+                    <div>${item.success ? '🎉' : '⚠️'}</div>
+                `;
+                
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        function playSuccessSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (error) {
+                console.log('No se pudo reproducir sonido:', error);
+            }
+        }
+
+        function playErrorSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 200;
+                oscillator.type = 'sawtooth';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (error) {
+                console.log('No se pudo reproducir sonido:', error);
+            }
+        }
+
+        // Verificar estado del sensor al cargar y cada 10 segundos
+        checkSensorStatus();
+        setInterval(checkSensorStatus, 10000);
+
+        // Detener escaneo al salir de la página
+        window.addEventListener('beforeunload', () => {
+            stopContinuousScanning();
+        });
+    </script>
+</body>
+</html>
