@@ -3,9 +3,13 @@ const { SerialPort } = require('serialport');
 console.log('🔍 Escucha RAW del puerto serial - Capturando TODOS los bytes');
 console.log('================================================\n');
 
+require('dotenv').config();
+const PORT = process.env.SENSOR_PORT || 'COM5';
+const BAUDRATE = parseInt(process.env.SENSOR_BAUDRATE) || 9600;
+
 const port = new SerialPort({
-    path: 'COM5',
-    baudRate: 9600,
+    path: PORT,
+    baudRate: BAUDRATE,
     dataBits: 8,
     stopBits: 1,
     parity: 'none'

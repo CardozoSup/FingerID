@@ -1,10 +1,11 @@
 const { SerialPort } = require('serialport');
 
 class FingerprintSensor {
-    constructor(portName = 'COM3', baudRate = 57600) {
+    constructor(portName, baudRate) {
+        require('dotenv').config();
         this.port = null;
-        this.portName = portName;
-        this.baudRate = baudRate;
+        this.portName = portName || process.env.SENSOR_PORT || 'COM3';
+        this.baudRate = baudRate || parseInt(process.env.SENSOR_BAUDRATE) || 57600;
         this.isConnected = false;
         this.buffer = Buffer.alloc(0);
         this.currentCommand = null;

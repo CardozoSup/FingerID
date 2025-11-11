@@ -1,9 +1,13 @@
 // Script para probar diferentes baudrates con el sensor AS608
 const { SerialPort } = require('serialport');
 
-const PORT = 'COM5';
+require('dotenv').config();
+const PORT = process.env.SENSOR_PORT || 'COM11';
 // Todos los baudrates posibles del AS608 (9600 x N)
-const BAUDRATES = [9600, 14400, 19200, 28800, 38400, 57600, 76800, 115200, 153600];
+const BAUDRATES = [
+    9600, 14400, 19200, 28800, 38400, 57600, 76800, 115200, 153600
+];
+const DEFAULT_BAUDRATE = parseInt(process.env.SENSOR_BAUDRATE) || 57600;
 const ADDRESS = 0xFFFFFFFF;
 const PACKET_START = 0xEF01;
 
@@ -88,6 +92,16 @@ async function main() {
     let found = false;
 
     for (const baudrate of BAUDRATES) {
+        // Si se especifica SENSOR_BAUDRATE, probarlo primero
+        if (baudrate === DEFAULT_BAUDRATE) {
+            const result = await testBaudrate(baudrate);
+            if (result) {
+                // ...existing code...
+                break;
+            }
+            await new Promise(resolve => setTimeout(resolve, 500));
+            continue;
+        }
         const result = await testBaudrate(baudrate);
         if (result) {
             console.log(`\n╔════════════════════════════════════════════════╗`);

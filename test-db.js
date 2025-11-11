@@ -1,11 +1,12 @@
 // Script para probar la conexión a MySQL
+require('dotenv').config();
 const mysql = require('mysql2/promise');
 
 const dbConfig = {
-    host: 'localhost',
-    user: 'root',
-    password: 'admin',
-    database: 'fingerid_db'
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME
 };
 
 async function testConnection() {
@@ -49,7 +50,7 @@ async function testConnection() {
         console.error('\n⚠️  Soluciones posibles:');
         console.error('  1. Verifica que MySQL esté corriendo');
         console.error('  2. Asegúrate de haber ejecutado el script database.sql');
-        console.error('  3. Verifica que el usuario sea "root" y la contraseña "admin"');
+    console.error(`  3. Verifica que el usuario sea "${process.env.DB_USER}" y la contraseña configurada en .env`);
         console.error('  4. Revisa el archivo DATABASE_SETUP.md para más información\n');
         process.exit(1);
     }

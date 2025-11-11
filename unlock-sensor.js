@@ -1,8 +1,12 @@
 // Script para intentar desbloquear y resetear el sensor AS608
 const { SerialPort } = require('serialport');
 
-const PORT = 'COM5';
-const BAUDRATES = [9600, 19200, 38400, 57600, 115200];
+require('dotenv').config();
+const PORT = process.env.SENSOR_PORT || 'COM5';
+const BAUDRATES = [
+    9600, 19200, 38400, 57600, 115200
+];
+const DEFAULT_BAUDRATE = parseInt(process.env.SENSOR_BAUDRATE) || 57600;
 
 // Diferentes direcciones posibles
 const ADDRESSES = [

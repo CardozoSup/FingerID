@@ -1,8 +1,9 @@
 // Script para intentar resetear y despertar el sensor AS608
 const { SerialPort } = require('serialport');
 
-const PORT = 'COM5';
-const BAUDRATE = 57600; // Baudrate más común
+require('dotenv').config();
+const PORT = process.env.SENSOR_PORT || 'COM5';
+const BAUDRATE = parseInt(process.env.SENSOR_BAUDRATE) || 57600; // Baudrate más común
 
 console.log('╔════════════════════════════════════════════════════════╗');
 console.log('║  🔄 Intento de RESET del Sensor AS608                ║');

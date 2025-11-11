@@ -1,11 +1,13 @@
+
+require('dotenv').config();
 const mysql = require('mysql2/promise');
 
-// Configuración de la conexión a MySQL
+// Configuración de la conexión a MySQL usando variables de entorno
 const dbConfig = {
-    host: 'localhost',
-    user: 'root',
-    password: 'admin',
-    database: 'fingerid_db'
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME
 };
 
 // Crear el pool de conexiones

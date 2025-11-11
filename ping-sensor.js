@@ -1,8 +1,9 @@
 // Script para hacer ping continuo al sensor
 const { SerialPort } = require('serialport');
 
-const PORT = 'COM5';
-const BAUDRATE = 57600;
+require('dotenv').config();
+const PORT = process.env.SENSOR_PORT || 'COM5';
+const BAUDRATE = parseInt(process.env.SENSOR_BAUDRATE) || 57600;
 
 console.log('╔════════════════════════════════════════════════╗');
 console.log('║  🔁 Ping Continuo al Sensor AS608             ║');

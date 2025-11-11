@@ -122,6 +122,7 @@ SENSOR_BAUDRATE=${sensorBaudrate}
 `;
 
     fs.writeFileSync('.env', envContent);
+    console.log('\nℹ️  Recuerda que todas las variables de configuración ahora se leen desde el archivo .env');
 
     console.log('\n✅ Configuración guardada en .env');
     console.log('\n╔════════════════════════════════════════════╗');

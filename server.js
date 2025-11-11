@@ -5,16 +5,17 @@ const path = require('path');
 const db = require('./database');
 const FingerprintSensor = require('./fingerprint');
 
+require('dotenv').config();
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
 app.use(bodyParser.json());
 app.use(express.static('public'));
 
-// Inicializar el sensor (cambia 'COM5' por tu puerto si es diferente)
-const sensor = new FingerprintSensor('COM5', 57600);
+// Inicializar el sensor usando variables de entorno
+const sensor = new FingerprintSensor(process.env.SENSOR_PORT || 'COM5', parseInt(process.env.SENSOR_BAUDRATE) || 57600);
 let sensorConnected = false;
 let enrollmentInProgress = false;
 let currentEnrollmentStep = 0;

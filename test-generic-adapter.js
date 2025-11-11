@@ -1,14 +1,15 @@
 // Test con configuraciones especiales para adaptadores genéricos
 const { SerialPort } = require('serialport');
 
-const PORT = 'COM5';
-const BAUDRATE = 57600;
+require('dotenv').config();
+const PORT = process.env.SENSOR_PORT || 'COM5';
+const BAUDRATE = parseInt(process.env.SENSOR_BAUDRATE) || 57600;
 
 console.log('╔════════════════════════════════════════════════════════╗');
 console.log('║  🔧 Test con Config. para Adaptadores Genéricos      ║');
 console.log('╚════════════════════════════════════════════════════════╝\n');
 
-console.log('📍 Puerto: COM5');
+console.log(`📍 Puerto: ${PORT}`);
 console.log('⚡ Probando diferentes configuraciones...\n');
 console.log('═══════════════════════════════════════════════════════════\n');
 
